@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f0eb" />
+    <title>角色預告所 · Cosplay Yearbook</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="角色預告所首頁"><span class="brand-mark">✳</span><span>角色預告所<small>COSPLAY YEARBOOK</small></span></a>
+        <span class="header-note">把明年的心動角色，排成一張圖。</span>
+        <a class="header-link" href="#studio">開始製作 <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="hero-title">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEXT CHAPTER STARTS HERE</div>
+          <h1 id="hero-title">下一年，<br /><em>想成為誰？</em></h1>
+          <p>把想出的 Cosplay 角色收進一張會動的年度計畫。上傳照片、標記預計月份，讓每個心願都有自己的位置。</p>
+          <a class="intro-cta" href="#studio">開始我的角色計畫 <span aria-hidden="true">↗</span></a>
+          <div class="intro-scribble" aria-hidden="true">✦<span>你的角色<br />即將登場</span></div>
+        </section>
+
+        <section class="studio" id="studio" aria-label="製作角色年計畫">
+          <div class="studio-topline"><span>THE STUDIO</span><span>01 / 02</span></div>
+          <div class="studio-layout">
+            <div class="editor">
+              <div class="section-kicker">STEP 01 — COLLECT YOUR CHARACTERS</div>
+              <h2>先把角色們<br />找來集合。</h2>
+              <p class="editor-lead">不管計畫已經排滿，或只是有個模糊的念頭，都可以先放進來。</p>
+
+              <label class="field-label" for="creator-name">你的名字 <span>NAME</span></label>
+              <input id="creator-name" class="name-input" maxlength="30" placeholder="例如：小夜 / Yoru" autocomplete="nickname" />
+
+              <div class="upload-heading"><span class="field-label">角色圖片 <span>CHARACTER IMAGES</span></span><span id="image-count">0 張</span></div>
+              <label class="dropzone" id="dropzone" for="image-input">
+                <input id="image-input" type="file" accept="image/*" multiple />
+                <span class="upload-icon" aria-hidden="true">＋</span>
+                <strong>點擊或拖曳圖片到這裡</strong>
+                <span>可一次上傳多張 · JPG、PNG、WebP</span>
+              </label>
+              <p class="privacy-note">照片只在你的瀏覽器裡處理，不會傳到伺服器。</p>
+              <div id="character-list" class="character-list" aria-live="polite"></div>
+              <button id="generate-btn" class="generate-btn" type="button">生成我的年度計畫 <span aria-hidden="true">↗</span></button>
+              <p id="form-message" class="form-message" role="status"></p>
+            </div>
+
+            <div class="preview-column">
+              <div class="preview-heading"><div><span class="section-kicker">STEP 02 — SEE THE MAGIC</span><h2>明年的我，<em>正在集合。</em></h2></div><span class="preview-live"><i></i> LIVE PREVIEW</span></div>
+              <div class="preview-frame">
+                <div id="poster" class="poster" aria-label="正方形角色計畫預覽">
+                  <div class="poster-grain" aria-hidden="true"></div>
+                  <div class="poster-top"><span>MY COSPLAY PLAN</span><span id="poster-year"></span></div>
+                  <div class="poster-title"><strong id="poster-name">YOUR NAME</strong><span>角色預告 <i aria-hidden="true">✳</i></span></div>
+                  <div id="bubble-field" class="bubble-field"></div>
+                  <svg id="connector" class="connector" aria-hidden="true" preserveAspectRatio="none"><path id="connector-path" /></svg>
+                  <div id="month-callout" class="month-callout" hidden><span>PLANNED FOR</span><strong id="month-callout-text"></strong></div>
+                  <div class="poster-bottom"><span>THE CHARACTERS I'LL BECOME</span><span>✦ &nbsp; DREAM IT. DRESS IT.</span></div>
+                </div>
+              </div>
+              <div class="preview-actions"><p>移到照片上，看看角色預計幾月出。<br />手機上可以點選照片。</p><div class="export-actions"><button id="download-btn" class="download-btn" type="button" disabled>下載正方形圖片 <span aria-hidden="true">↓</span></button><button id="share-facebook" class="share-btn" type="button" disabled>分享至 Facebook ↗</button><button id="share-instagram" class="share-btn" type="button" disabled>分享至 Instagram ↗</button></div></div>
+              <p id="share-message" class="share-message" role="status">手機上可透過系統分享選單選擇 Facebook 或 Instagram。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <section class="coscircle-promo" aria-labelledby="coscircle-title"><div><span class="section-kicker">KEEP THE STORY GOING</span><h2 id="coscircle-title">下一個角色，<br />一起在 CosCircle 相遇。</h2><p>整理好明年的角色計畫後，去 CosCircle 看看同好與更多 Cosplay 靈感。</p></div><a href="https://coscircle.app/" target="_blank" rel="noopener noreferrer">前往 CosCircle 官網 <span aria-hidden="true">↗</span></a></section>
+      <footer class="site-footer"><span>✳ 日籬雨工作室</span><span>讓每一個想成為的角色，都有被期待的理由。</span><a href="#top">回到頂端 ↑</a></footer>
+    </div>
+    <script src="./script.js" defer></script>
+  </body>
+</html>
