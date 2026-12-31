@@ -56,3 +56,15 @@
 .share-caption button{align-self:start;border:0;background:#28232d;color:#fff;padding:13px 15px;font-size:11px;font-weight:700;white-space:nowrap}
 .share-caption button:hover{background:#a9422f}
 @media(max-width:600px){.poster-year strong{font-size:clamp(25px,8vw,45px)}.poster-year small{font-size:10px}.poster-bottom span:last-child{font-size:7px}.share-caption{grid-template-columns:1fr}.share-caption button{justify-self:start}}
+
+.save-image-open{overflow:hidden}
+.save-image-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:#211927c9;overflow:auto}
+.save-image-dialog[hidden]{display:none}
+.save-image-panel{position:relative;width:min(100%,580px);max-height:calc(100dvh - 32px);overflow:auto;background:#fffefa;padding:clamp(20px,4vw,32px);box-shadow:0 24px 70px #21192766}
+.save-image-panel h2{font-size:clamp(24px,5vw,34px);margin:10px 0}
+.save-image-panel>p{font-size:12px;line-height:1.7;color:#70636d;margin:0 0 16px}
+.save-image-panel img{display:block;width:min(100%,460px);aspect-ratio:1;object-fit:contain;margin:auto;background:#f4d9e7;touch-action:auto;-webkit-touch-callout:default}
+.save-image-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#4b324c;font-size:30px;line-height:1}
+.save-image-share{display:block;width:100%;margin-top:17px;padding:13px;border:0;background:#28232d;color:#fff;font-size:12px;font-weight:700}
+.save-image-share:disabled{display:none}
+.save-image-panel .save-image-message{min-height:1.5em;margin:10px 0 0;color:#a9422f}

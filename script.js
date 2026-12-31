@@ -6,6 +6,7 @@ let publishedUrl = '';
 let publishing = false;
 let activeId = null;
 let posterBlob = null;
+let saveImageUrl = null;
 let exportVersion = 0;
 
 const $ = (selector) => document.querySelector(selector);
@@ -326,6 +327,10 @@ function posterFilename() {
 
 function downloadPoster() {
   if (!posterBlob) return;
+  if (/\bLine\/\d/i.test(navigator.userAgent)) {
+    showSaveImageDialog();
+    return;
+  }
   const link = document.createElement('a');
   const url = URL.createObjectURL(posterBlob);
   link.download = posterFilename();
@@ -333,6 +338,48 @@ function downloadPoster() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+function showSaveImageDialog() {
+  if (!posterBlob) return;
+  if (saveImageUrl) URL.revokeObjectURL(saveImageUrl);
+  saveImageUrl = URL.createObjectURL(posterBlob);
+  $('#save-image-preview').src = saveImageUrl;
+  $('#save-image-instructions').textContent = publishedUrl
+    ? '在 LINE 裡請長按圖片儲存。若無法儲存，可用 LINE 選單在 Safari 或 Chrome 開啟這份已發布的計畫，再下載圖片。'
+    : '在 LINE 裡請長按圖片儲存。若無法儲存，請先關閉預覽並發布計畫、取得專屬網址，再到 Safari 或 Chrome 開啟；尚未發布的照片不會自動轉到其他瀏覽器。';
+  $('#save-image-message').textContent = '';
+  const canShareFile = typeof File !== 'undefined' && navigator.share && navigator.canShare?.({ files: [new File([posterBlob], posterFilename(), { type: 'image/png' })] });
+  $('#share-save-image').disabled = !canShareFile;
+  $('#save-image-dialog').hidden = false;
+  document.body.classList.add('save-image-open');
+  $('#close-save-image').focus();
+}
+
+function closeSaveImageDialog() {
+  $('#save-image-dialog').hidden = true;
+  document.body.classList.remove('save-image-open');
+  $('#save-image-preview').removeAttribute('src');
+  if (saveImageUrl) URL.revokeObjectURL(saveImageUrl);
+  saveImageUrl = null;
+  $('#download-btn').focus();
+}
+
+$('#close-save-image').addEventListener('click', closeSaveImageDialog);
+$('#save-image-dialog').addEventListener('click', (event) => {
+  if (event.target.id === 'save-image-dialog') closeSaveImageDialog();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !$('#save-image-dialog').hidden) closeSaveImageDialog();
+});
+$('#share-save-image').addEventListener('click', async () => {
+  if (!posterBlob || !navigator.share) return;
+  const file = new File([posterBlob], posterFilename(), { type: 'image/png' });
+  try {
+    await navigator.share({ files: [file], title: `${nameInput.value.trim()} 的 ${year} Cosplay 角色計畫` });
+  } catch (error) {
+    if (error.name !== 'AbortError') $('#save-image-message').textContent = '無法開啟系統分享，請長按圖片儲存，或改用外部瀏覽器。';
+  }
+});
 
 function defaultCaption() {
   const name = nameInput.value.trim();
@@ -374,6 +421,11 @@ async function sharePoster(platform) {
     }
     return;
   }
+  if (/\bLine\/\d/i.test(navigator.userAgent)) {
+    showSaveImageDialog();
+    $('#save-image-message').textContent = `先儲存圖片，再到 ${target} 上傳；分享文案可回頁面複製。`;
+    return;
+  }
   downloadPoster();
   window.open(platform === 'facebook' ? 'https://www.facebook.com/' : 'https://www.instagram.com/', '_blank', 'noopener,noreferrer');
   const copied = await copyCaption();
@@ -388,7 +440,10 @@ $('#download-btn').addEventListener('click', downloadPoster);
 $('#share-facebook').addEventListener('click', () => sharePoster('facebook'));
 $('#share-instagram').addEventListener('click', () => sharePoster('instagram'));
 window.addEventListener('resize', clearCallout);
-window.addEventListener('beforeunload', () => characters.forEach((item) => URL.revokeObjectURL(item.url)));
+window.addEventListener('beforeunload', () => {
+  characters.forEach((item) => URL.revokeObjectURL(item.url));
+  if (saveImageUrl) URL.revokeObjectURL(saveImageUrl);
+});
 renderPoster();
 updateDefaultCaption();
 
