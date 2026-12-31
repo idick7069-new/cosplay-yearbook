@@ -1,20 +1,22 @@
 # 角色預告所
 
-一個可直接部署的靜態網站，讓使用者整理下一年的 Cosplay 角色計畫。
+讓使用者整理下一年的 Cosplay 角色計畫，並發布可分享的專屬網址。
 
 ## 本機開啟
 
 ```sh
 cd cosplay-yearbook
-python3 -m http.server 4173
+node server.js
 ```
 
-開啟 <http://localhost:4173>。也可以把這個資料夾部署到任何靜態網站服務。
+開啟 <http://127.0.0.1:8097/yearbook/>。資料預設存在專案的 `.data/`，可用 `DATA_DIR` 和 `PORT` 環境變數修改。
 
-正式站放在 <https://coscircle.app/yearbook/>，使用獨立的 VM 靜態目錄和 Nginx 路由，不會被 CosCircle 官網切換版本時覆蓋。更新網站時，在有 `gcloud` VM 權限的環境執行 `bash deploy.sh`。
+正式站放在 <https://coscircle.app/yearbook/>。Nginx 提供網站檔案，獨立的 Node 服務處理發布和讀取。資料保存在 VM 的 `/var/lib/coscircle/yearbook/posters`，與網站版本目錄分開。更新網站時，在有 `gcloud` VM 權限的環境執行 `bash deploy.sh`。
 
 使用者可以填名字、上傳任意張圖片，並為各張圖片選填預計月份。預覽中的圓形照片會輕微浮動；滑鼠移入、鍵盤聚焦或點選照片時，照片會放大並浮到上層，已設定的月份會透過折線顯示。按「生成我的年度計畫」後，可下載 1200 × 1200 PNG。下載圖會將月份標在照片旁邊。頁尾連到 [CosCircle 官網](https://coscircle.app/)。
 
 Facebook 和 Instagram 分享按鈕會在支援圖片分享的手機瀏覽器上呼叫系統分享選單，使用者再選擇對應 App。一般桌面瀏覽器沒有將本機 PNG 直接發佈到個人 FB／IG 的通用網頁介面，因此按鈕會下載 PNG 並開啟對應網站，由使用者上傳。正式部署時須使用 HTTPS，系統分享選單才可能運作。
 
-圖片只在目前瀏覽器處理。重新整理後不會保留；網站目前沒有帳號、雲端儲存或公開作品頁。
+預覽與下載只在目前瀏覽器處理。使用者按「發布並產生專屬網址」後，照片、名字、年份和預計月份才會上傳儲存。每次發布會得到一組隨機網址，例如 `/yearbook/?p=<id>`；知道網址的人都能查看。本站目前沒有帳號、編輯或刪除公開計畫的功能。單份計畫最多 80 張照片，發布資料最多 30 MB。
+
+執行 `node --test server.test.js` 測試發布與重新啟動後的讀取流程。

@@ -26,3 +26,20 @@
 @media(max-width:1050px){.poster-title strong{font-size:clamp(42px,8vw,76px)}.preview-actions{align-items:flex-start}.export-actions{max-width:430px}}
 @media(max-width:600px){.poster-title strong{font-size:clamp(31px,8vw,47px)}.poster-title>span{font-size:11px}.export-actions{width:100%;justify-content:stretch}.export-actions button{flex:1 1 100%}.share-message{text-align:left}.coscircle-promo{align-items:stretch;flex-direction:column;padding:42px 24px}.coscircle-promo a{justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.bubble{transition:none}.bubble:hover,.bubble:focus-visible,.bubble.active{transform:translate(-50%,-50%)}.coscircle-promo a{transition:none}}
+
+.publish-btn{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-top:9px;padding:0 20px;border:1px solid #ef755c;background:#fff7f1;color:#a9422f;font-size:13px;font-weight:700}
+.publish-btn:hover:not(:disabled){background:#f66f50;color:#fff}
+.publish-btn:disabled{opacity:.45;cursor:not-allowed}
+.publish-note{font-size:10px;line-height:1.6;color:#8d858b;margin:10px 0 0}
+.published-result{margin-top:22px;padding:18px;background:#fff7f5;border:1px solid #ead6d5}
+.published-result[hidden]{display:none}
+.published-result label{display:block;margin-bottom:9px;font-size:11px;font-weight:700;color:#573e4c}
+.published-result>div{display:flex;gap:8px}
+.published-result input{min-width:0;flex:1;border:1px solid #dec9cf;background:#fff;padding:10px;font-size:11px;color:#55434d}
+.published-result button{border:0;background:#28232d;color:#fff;padding:10px 14px;font-size:11px;font-weight:700;white-space:nowrap}
+.published-result p{min-height:14px;margin:8px 0 0;color:#9b555a;font-size:10px}
+.published-result>a{display:inline-block;margin-top:9px;color:#a9422f;font-size:11px;font-weight:700;text-decoration:underline}
+.shared-mode .intro,.shared-mode .editor{display:none}
+.shared-mode .studio-layout{display:block;max-width:850px;margin:auto}
+.shared-mode .preview-heading h2{font-size:clamp(24px,3vw,36px)}
+@media(max-width:600px){.published-result>div{flex-direction:column}.published-result button{min-height:42px}}

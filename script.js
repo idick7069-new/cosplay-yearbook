@@ -1,6 +1,9 @@
-const year = new Date().getFullYear() + 1;
+let year = new Date().getFullYear() + 1;
 const characters = [];
 let generated = false;
+let sharedMode = false;
+let publishedUrl = '';
+let publishing = false;
 let activeId = null;
 let posterBlob = null;
 let exportVersion = 0;
@@ -70,6 +73,7 @@ function renderList() {
     }
     select.value = String(character.month || 0);
     select.addEventListener('change', () => {
+      clearPublished();
       character.month = Number(select.value) || null;
       renderPoster();
     });
@@ -79,6 +83,7 @@ function renderList() {
     remove.textContent = '×';
     remove.setAttribute('aria-label', `移除 ${character.file.name}`);
     remove.addEventListener('click', () => {
+      clearPublished();
       characters.splice(characters.indexOf(character), 1);
       URL.revokeObjectURL(character.url);
       generated = false;
@@ -165,6 +170,13 @@ function renderPoster() {
 
 function setExportReady(ready) {
   ['#download-btn', '#share-facebook', '#share-instagram'].forEach((selector) => { $(selector).disabled = !ready; });
+  $('#publish-btn').disabled = !ready || sharedMode || Boolean(publishedUrl) || publishing;
+}
+
+function clearPublished() {
+  publishedUrl = '';
+  $('#published-result').hidden = true;
+  setExportReady(Boolean(posterBlob));
 }
 
 function invalidateExport() {
@@ -176,6 +188,8 @@ function invalidateExport() {
 function addFiles(files) {
   const images = [...files].filter((file) => file.type.startsWith('image/'));
   if (!images.length) { formMessage.textContent = '請選擇圖片檔案。'; return; }
+  if (characters.length + images.length > 80) { formMessage.textContent = '每份計畫最多上傳 80 張圖片。'; return; }
+  clearPublished();
   images.forEach((file) => characters.push({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file), month: null }));
   generated = false;
   invalidateExport();
@@ -192,7 +206,7 @@ const dropzone = $('#dropzone');
 ['dragenter', 'dragover'].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.add('dragover'); }));
 ['dragleave', 'drop'].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.remove('dragover'); }));
 dropzone.addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
-nameInput.addEventListener('input', renderPoster);
+nameInput.addEventListener('input', () => { clearPublished(); renderPoster(); });
 $('#generate-btn').addEventListener('click', () => {
   if (!nameInput.value.trim()) { formMessage.textContent = '先填上你的名字吧。'; nameInput.focus(); return; }
   if (!characters.length) { formMessage.textContent = '先上傳至少一張角色圖片吧。'; $('#image-input').focus(); return; }
@@ -333,3 +347,101 @@ $('#share-instagram').addEventListener('click', () => sharePoster('instagram'));
 window.addEventListener('resize', clearCallout);
 window.addEventListener('beforeunload', () => characters.forEach((item) => URL.revokeObjectURL(item.url)));
 renderPoster();
+
+function imageAsJpeg(item) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 1300 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) { reject(new Error('無法處理圖片。')); return; }
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      let data = canvas.toDataURL('image/jpeg', .82);
+      while (data.length > 2_600_000 && canvas.width > 320 && canvas.height > 320) {
+        canvas.width = Math.round(canvas.width * .75);
+        canvas.height = Math.round(canvas.height * .75);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        data = canvas.toDataURL('image/jpeg', .75);
+      }
+      if (data.length > 2_800_000) reject(new Error('有圖片過大，請換一張較小的圖片。'));
+      else resolve(data);
+    };
+    image.onerror = () => reject(new Error('有圖片無法讀取，請換一張圖片。'));
+    image.src = item.url;
+  });
+}
+
+function showPublishedUrl(url) {
+  publishedUrl = url;
+  $('#published-url').value = url;
+  $('#visit-published').href = url;
+  $('#published-result').hidden = false;
+  setExportReady(Boolean(posterBlob));
+}
+
+$('#publish-btn').addEventListener('click', async () => {
+  if (!posterBlob || publishing || publishedUrl) return;
+  publishing = true;
+  setExportReady(true);
+  formMessage.textContent = '正在上傳圖片並建立專屬網址…';
+  try {
+    const payload = { name: nameInput.value.trim(), year, characters: [] };
+    for (const item of characters) payload.characters.push({ month: item.month, image: await imageAsJpeg(item) });
+    const response = await fetch('/yearbook/api/posters', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || '發布失敗，請稍後再試。');
+    showPublishedUrl(new URL(result.url, location.origin).href);
+    formMessage.textContent = '發布成功！複製專屬網址即可分享。';
+  } catch (error) {
+    formMessage.textContent = error.message || '發布失敗，請稍後再試。';
+  } finally {
+    publishing = false;
+    setExportReady(Boolean(posterBlob));
+  }
+});
+
+$('#copy-url').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(publishedUrl);
+    $('#published-message').textContent = '網址已複製。';
+  } catch {
+    $('#published-url').select();
+    $('#published-message').textContent = '請選取並複製上方網址。';
+  }
+});
+
+async function loadPublished(id) {
+  sharedMode = true;
+  document.body.classList.add('shared-mode');
+  $('#preview-title').textContent = '正在載入角色計畫…';
+  try {
+    const response = await fetch(`/yearbook/api/posters/${encodeURIComponent(id)}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '找不到這份角色計畫。');
+    nameInput.value = data.name;
+    year = data.year;
+    $('#poster-year').textContent = String(year);
+    for (const [index, item] of data.characters.entries()) {
+      characters.push({ id: String(index), file: { name: `角色 ${index + 1}` }, url: item.url, month: item.month });
+    }
+    $('#preview-title').textContent = `${data.name} 的角色計畫`;
+    renderPoster();
+    generated = true;
+    await preparePoster();
+    showPublishedUrl(location.href);
+    $('#published-message').textContent = '分享這個網址，其他人也能看到這份計畫。';
+  } catch (error) {
+    $('#preview-title').textContent = '無法開啟角色計畫';
+    $('#share-message').textContent = error.message || '請檢查網址後再試。';
+  }
+}
+
+const publishedId = new URLSearchParams(location.search).get('p');
+if (publishedId) loadPublished(publishedId);

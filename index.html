@@ -42,14 +42,16 @@
                 <strong>點擊或拖曳圖片到這裡</strong>
                 <span>可一次上傳多張 · JPG、PNG、WebP</span>
               </label>
-              <p class="privacy-note">照片只在你的瀏覽器裡處理，不會傳到伺服器。</p>
+              <p class="privacy-note">預覽與下載只在瀏覽器處理；按下「發布」後，照片才會存到伺服器。</p>
               <div id="character-list" class="character-list" aria-live="polite"></div>
               <button id="generate-btn" class="generate-btn" type="button">生成我的年度計畫 <span aria-hidden="true">↗</span></button>
+              <button id="publish-btn" class="publish-btn" type="button" disabled>發布並產生專屬網址 <span aria-hidden="true">↗</span></button>
+              <p class="publish-note">發布後，知道網址的人都能查看你的名字與角色圖片。</p>
               <p id="form-message" class="form-message" role="status"></p>
             </div>
 
             <div class="preview-column">
-              <div class="preview-heading"><div><span class="section-kicker">STEP 02 — SEE THE MAGIC</span><h2>明年的我，<em>正在集合。</em></h2></div><span class="preview-live"><i></i> LIVE PREVIEW</span></div>
+              <div class="preview-heading"><div><span class="section-kicker">STEP 02 — SEE THE MAGIC</span><h2 id="preview-title">明年的我，<em>正在集合。</em></h2></div><span class="preview-live"><i></i> LIVE PREVIEW</span></div>
               <div class="preview-frame">
                 <div id="poster" class="poster" aria-label="正方形角色計畫預覽">
                   <div class="poster-grain" aria-hidden="true"></div>
@@ -63,6 +65,7 @@
               </div>
               <div class="preview-actions"><p>移到照片上，看看角色預計幾月出。<br />手機上可以點選照片。</p><div class="export-actions"><button id="download-btn" class="download-btn" type="button" disabled>下載正方形圖片 <span aria-hidden="true">↓</span></button><button id="share-facebook" class="share-btn" type="button" disabled>分享至 Facebook ↗</button><button id="share-instagram" class="share-btn" type="button" disabled>分享至 Instagram ↗</button></div></div>
               <p id="share-message" class="share-message" role="status">手機上可透過系統分享選單選擇 Facebook 或 Instagram。</p>
+              <div id="published-result" class="published-result" hidden><label for="published-url">這份計畫的專屬網址</label><div><input id="published-url" readonly /><button id="copy-url" type="button">複製網址</button></div><a id="visit-published" href="#" target="_blank" rel="noopener noreferrer">開啟公開頁面 ↗</a><p id="published-message" role="status"></p></div>
             </div>
           </div>
         </section>
