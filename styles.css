@@ -43,3 +43,16 @@
 .shared-mode .studio-layout{display:block;max-width:850px;margin:auto}
 .shared-mode .preview-heading h2{font-size:clamp(24px,3vw,36px)}
 @media(max-width:600px){.published-result>div{flex-direction:column}.published-result button{min-height:42px}}
+
+.poster-top{align-items:flex-start}
+.poster-year{display:flex;align-items:baseline;gap:2px;color:#dc604c;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
+.poster-year strong{font-size:clamp(28px,4vw,56px);font-weight:800}
+.poster-year small{font-size:clamp(10px,1.2vw,16px);font-weight:800;letter-spacing:0}
+.poster-bottom span:last-child{font-family:'Noto Sans TC',sans-serif;font-size:clamp(8px,1vw,13px);font-weight:800;letter-spacing:.08em}
+.share-caption{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:24px;padding:17px;border:1px solid #ead6d5;background:#fff7f5}
+.share-caption label{grid-column:1/-1;font-size:12px;font-weight:800;color:#573e4c}
+.share-caption label span{margin-left:8px;font-size:10px;font-weight:400;color:#8d858b}
+.share-caption textarea{min-width:0;resize:vertical;border:1px solid #dec9cf;background:#fff;padding:12px;font:12px/1.7 'Noto Sans TC',sans-serif;color:#49314a}
+.share-caption button{align-self:start;border:0;background:#28232d;color:#fff;padding:13px 15px;font-size:11px;font-weight:700;white-space:nowrap}
+.share-caption button:hover{background:#a9422f}
+@media(max-width:600px){.poster-year strong{font-size:clamp(25px,8vw,45px)}.poster-year small{font-size:10px}.poster-bottom span:last-child{font-size:7px}.share-caption{grid-template-columns:1fr}.share-caption button{justify-self:start}}

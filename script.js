@@ -16,7 +16,9 @@ const monthCallout = $('#month-callout');
 const connector = $('#connector');
 const connectorPath = $('#connector-path');
 const nameInput = $('#creator-name');
+const captionInput = $('#share-caption');
 const formMessage = $('#form-message');
+let captionEdited = false;
 const placeholderSymbols = ['✦', '♡', '✳', '✿', '★', '✧', '❋', '♥', '✴', '✻', '◆'];
 const colors = ['#ef8d91', '#ae9cda', '#edac73', '#93b7ad', '#d9a7c5', '#a9a1c9', '#efb4a3', '#c0a0b7'];
 
@@ -206,7 +208,7 @@ const dropzone = $('#dropzone');
 ['dragenter', 'dragover'].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.add('dragover'); }));
 ['dragleave', 'drop'].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.remove('dragover'); }));
 dropzone.addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
-nameInput.addEventListener('input', () => { clearPublished(); renderPoster(); });
+nameInput.addEventListener('input', () => { clearPublished(); updateDefaultCaption(); renderPoster(); });
 $('#generate-btn').addEventListener('click', () => {
   if (!nameInput.value.trim()) { formMessage.textContent = '先填上你的名字吧。'; nameInput.focus(); return; }
   if (!characters.length) { formMessage.textContent = '先上傳至少一張角色圖片吧。'; $('#image-input').focus(); return; }
@@ -249,9 +251,14 @@ async function createPosterBlob() {
   ctx.fillStyle = '#4b324c';
   ctx.font = '700 18px "DM Sans", sans-serif';
   ctx.fillText('MY COSPLAY PLAN', 62, 82);
+  ctx.fillStyle = '#e45e49';
   ctx.textAlign = 'right';
-  ctx.fillText(String(year), 1138, 82);
+  ctx.font = '800 65px "DM Sans", sans-serif';
+  ctx.fillText(String(year), 1109, 109);
+  ctx.font = '700 24px "Noto Sans TC", sans-serif';
+  ctx.fillText('年', 1140, 102);
   ctx.textAlign = 'left';
+  ctx.fillStyle = '#4b324c';
   ctx.font = '800 105px "Noto Sans TC", sans-serif';
   ctx.fillText(nameInput.value.trim().toUpperCase(), 92, 214, 1000);
   ctx.font = '700 31px "Noto Sans TC", sans-serif';
@@ -294,7 +301,8 @@ async function createPosterBlob() {
   ctx.font = '700 16px "DM Sans", sans-serif';
   ctx.fillText("THE CHARACTERS I'LL BECOME", 62, 1145);
   ctx.textAlign = 'right';
-  ctx.fillText('✦  DREAM IT. DRESS IT.', 1138, 1145);
+  ctx.font = '700 19px "Noto Sans TC", sans-serif';
+  ctx.fillText('✳ 日籬雨工作室', 1138, 1145);
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG 產生失敗')), 'image/png'));
 }
 
@@ -326,27 +334,63 @@ function downloadPoster() {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function sharePoster(platform) {
+function defaultCaption() {
+  const name = nameInput.value.trim();
+  return `${name ? `${name} 的` : '我的'} ${year} 年 Cosplay 角色計畫出爐了！✨\n一起期待這些角色登場吧。#Cosplay #${year}角色計畫`;
+}
+
+function updateDefaultCaption() {
+  if (!captionEdited) captionInput.value = defaultCaption();
+}
+
+function shareText() {
+  const caption = captionInput.value.trim();
+  return publishedUrl && !caption.includes(publishedUrl) ? `${caption}\n${publishedUrl}`.trim() : caption;
+}
+
+async function copyCaption() {
+  try {
+    await navigator.clipboard.writeText(shareText());
+    $('#share-message').textContent = '分享文案已複製，可以貼到貼文中。';
+    return true;
+  } catch {
+    captionInput.focus();
+    captionInput.select();
+    $('#share-message').textContent = '請複製已選取的分享文案。';
+    return false;
+  }
+}
+
+async function sharePoster(platform) {
   if (!posterBlob) return;
   const target = platform === 'facebook' ? 'Facebook' : 'Instagram';
   const file = new File([posterBlob], posterFilename(), { type: 'image/png' });
   if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    $('#share-message').textContent = `請在系統分享選單選擇 ${target}。`;
-    navigator.share({ files: [file], title: `${nameInput.value.trim()} 的 Cosplay 角色計畫` })
-      .catch((error) => { if (error.name !== 'AbortError') $('#share-message').textContent = '分享未完成。你可以先下載圖片，再從 App 上傳。'; });
+    $('#share-message').textContent = `請在系統分享選單選擇 ${target}；部分 App 可能不接收文案。`;
+    try {
+      await navigator.share({ files: [file], title: `${nameInput.value.trim()} 的 ${year} Cosplay 角色計畫`, text: shareText() });
+    } catch (error) {
+      if (error.name !== 'AbortError') $('#share-message').textContent = '分享未完成；可下載圖片並複製文案後上傳。';
+    }
     return;
   }
   downloadPoster();
   window.open(platform === 'facebook' ? 'https://www.facebook.com/' : 'https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-  $('#share-message').textContent = `此瀏覽器無法把圖片直接交給 ${target}；已下載 PNG，請到新分頁上傳。`;
+  const copied = await copyCaption();
+  $('#share-message').textContent = copied
+    ? `已下載圖片並複製文案，請到 ${target} 貼上後發布。`
+    : `已下載圖片；請複製已選取的文案，再到 ${target} 發布。`;
 }
 
+captionInput.addEventListener('input', () => { captionEdited = true; });
+$('#copy-caption').addEventListener('click', copyCaption);
 $('#download-btn').addEventListener('click', downloadPoster);
 $('#share-facebook').addEventListener('click', () => sharePoster('facebook'));
 $('#share-instagram').addEventListener('click', () => sharePoster('instagram'));
 window.addEventListener('resize', clearCallout);
 window.addEventListener('beforeunload', () => characters.forEach((item) => URL.revokeObjectURL(item.url)));
 renderPoster();
+updateDefaultCaption();
 
 function imageAsJpeg(item) {
   return new Promise((resolve, reject) => {
@@ -427,6 +471,7 @@ async function loadPublished(id) {
     if (!response.ok) throw new Error(data.error || '找不到這份角色計畫。');
     nameInput.value = data.name;
     year = data.year;
+    updateDefaultCaption();
     $('#poster-year').textContent = String(year);
     for (const [index, item] of data.characters.entries()) {
       characters.push({ id: String(index), file: { name: `角色 ${index + 1}` }, url: item.url, month: item.month });

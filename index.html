@@ -55,16 +55,17 @@
               <div class="preview-frame">
                 <div id="poster" class="poster" aria-label="正方形角色計畫預覽">
                   <div class="poster-grain" aria-hidden="true"></div>
-                  <div class="poster-top"><span>MY COSPLAY PLAN</span><span id="poster-year"></span></div>
+                  <div class="poster-top"><span>MY COSPLAY PLAN</span><span class="poster-year"><strong id="poster-year"></strong><small>年</small></span></div>
                   <div class="poster-title"><strong id="poster-name">YOUR NAME</strong><span>角色預告 <i aria-hidden="true">✳</i></span></div>
                   <div id="bubble-field" class="bubble-field"></div>
                   <svg id="connector" class="connector" aria-hidden="true" preserveAspectRatio="none"><path id="connector-path" /></svg>
                   <div id="month-callout" class="month-callout" hidden><span>PLANNED FOR</span><strong id="month-callout-text"></strong></div>
-                  <div class="poster-bottom"><span>THE CHARACTERS I'LL BECOME</span><span>✦ &nbsp; DREAM IT. DRESS IT.</span></div>
+                  <div class="poster-bottom"><span>THE CHARACTERS I'LL BECOME</span><span>✳ 日籬雨工作室</span></div>
                 </div>
               </div>
               <div class="preview-actions"><p>移到照片上，看看角色預計幾月出。<br />手機上可以點選照片。</p><div class="export-actions"><button id="download-btn" class="download-btn" type="button" disabled>下載正方形圖片 <span aria-hidden="true">↓</span></button><button id="share-facebook" class="share-btn" type="button" disabled>分享至 Facebook ↗</button><button id="share-instagram" class="share-btn" type="button" disabled>分享至 Instagram ↗</button></div></div>
-              <p id="share-message" class="share-message" role="status">手機上可透過系統分享選單選擇 Facebook 或 Instagram。</p>
+              <div class="share-caption"><label for="share-caption">分享文案 <span>可自行修改</span></label><textarea id="share-caption" rows="3" maxlength="500"></textarea><button id="copy-caption" type="button">複製文案</button></div>
+              <p id="share-message" class="share-message" role="status">手機分享會同時傳送圖片與文案；部分 App 可能忽略文案，可用「複製文案」貼上。</p>
               <div id="published-result" class="published-result" hidden><label for="published-url">這份計畫的專屬網址</label><div><input id="published-url" readonly /><button id="copy-url" type="button">複製網址</button></div><a id="visit-published" href="#" target="_blank" rel="noopener noreferrer">開啟公開頁面 ↗</a><p id="published-message" role="status"></p></div>
             </div>
           </div>
