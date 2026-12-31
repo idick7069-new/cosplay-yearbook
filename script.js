@@ -1,4 +1,4 @@
-let year = new Date().getFullYear() + 1;
+let year = 2027;
 const characters = [];
 let generated = false;
 let sharedMode = false;
